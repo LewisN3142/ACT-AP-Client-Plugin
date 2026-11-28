@@ -26,43 +26,25 @@ namespace ACTAP
         static bool Prefix(NPC_Prawnathan __instance)
         {
             bool seenGarbage = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.SeenGarbageDayScene].unlocked;
+            bool visitedAll = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.VisitedAllShops].unlocked;
 
-            if (!seenGarbage)
+            if (!seenGarbage && !visitedAll)
             {
                 return true;
             }
 
             __instance.nonShopkeepVariant = false;
-            __instance.gameObject.SetActive(true);
 
             Vector3 vector3 = Util.ZeroY(Player.singlePlayer.transform.position - __instance.transform.position);
             if (__instance.facePlayerOnInteract)
                 __instance.lookVector = vector3;
             Player.singlePlayer.SnapLook(-vector3);
 
-            System.Collections.IEnumerator shopRoutine = (System.Collections.IEnumerator)AccessTools.Method(typeof(NPC_Prawnathan), "OpenShopRoutine").Invoke(__instance, null);
-            __instance.StartCoroutine(shopRoutine);
+            string routineName = seenGarbage ? "OpenShopRoutine" : "TrashDayRoutine";
+            System.Collections.IEnumerator routine = (System.Collections.IEnumerator)AccessTools.Method(typeof(NPC_Prawnathan), routineName).Invoke(__instance, null);
+            __instance.StartCoroutine(routine);
 
             return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(NPC_Prawnathan), "TrashDayRoutine")]
-    class PrawnathanTrashDayFix
-    {
-        [HarmonyPostfix]
-        static void Postfix(NPC_Prawnathan __instance, ref System.Collections.IEnumerator __result)
-        {
-            __result = RestoreShopkeeperAfterTrashDay(__instance, __result);
-        }
-
-        static System.Collections.IEnumerator RestoreShopkeeperAfterTrashDay(
-            NPC_Prawnathan prawnathan,
-            System.Collections.IEnumerator trashDayRoutine)
-        {
-            yield return trashDayRoutine;
-            prawnathan.nonShopkeepVariant = false;
-            prawnathan.gameObject.SetActive(true);
         }
     }
 
