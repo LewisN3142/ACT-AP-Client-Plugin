@@ -38,7 +38,7 @@ namespace ACTAP
             int baseid = 483021700;
 
             //ShallowsTidePools
-            pickupTable.Add(new LocationData() { uuid = "950e628c-f657-48d4-b93b-f8717627f6b3-2_A-ShallowsTidePools", apid = baseid + 1 }); //Heartkelp Pods Pickup
+            pickupTable.Add(new LocationData() { uuid = "950e628c-f657-48d4-b93b-f8717627f6b3-2_A-ShallowsTidePools", apid = baseid + 0 }); //Heartkelp Pods Pickup (baseid + 0 forces behaviour to be vanilla, set to +1 to randomise)
             pickupTable.Add(new LocationData() { uuid =  "73329d8e-7c96-4e82-9d3c-e57cc61b46b4-2_A-ShallowsTidePools", apid =  baseid + 4}); //Breadclaw (Cave of Respite - Ledge)
             pickupTable.Add(new LocationData() { uuid =  "0171a152-809a-47cf-9fcc-60ddb61511bb-2_B-ShallowsBigSand", apid =  baseid + 5}); //Breadclaw (Central Shallows - South Red Flip-Flop)
             pickupTable.Add(new LocationData() { uuid =  "ae27274c-c3f7-4721-9ddb-7c5a880578a4-2_B-ShallowsBigSand", apid =  baseid + 6}); //Breadclaw (Central Shallows - Along West Wall)
@@ -658,8 +658,8 @@ namespace ACTAP
             string UUID = save.UUID;
             long baseid = 483021700;
 
-            //If there isnt a match return -1
-            if (!pickupTable.Exists((x => x.uuid.Contains(UUID))))
+            //If no UUID is provided or there isn't a match, return -1 (makes item vanilla)
+            if (string.IsNullOrWhiteSpace(UUID) || !pickupTable.Exists((x => x.uuid.Contains(UUID))))
             {
                 Debug.Log("UUID not found: " + item.name + ", " + item.transform.position + ", " + UUID);
                 return baseid - 1; 
