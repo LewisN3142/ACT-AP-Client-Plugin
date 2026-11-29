@@ -14,7 +14,30 @@ namespace ACTAP
         [HarmonyPostfix]
         static void Postfix(NPC_Prawnathan __instance)
         {
-            __instance.gameObject.SetActive(true);
+            if (PrawnathanVisibility.ShouldBeActive(__instance))
+            {
+                __instance.gameObject.SetActive(true);
+            }
+        }
+    }
+
+    static class PrawnathanVisibility
+    {
+        public static bool HasSeenOtherShops(NPC_Prawnathan prawnathan)
+        {
+            return (bool)AccessTools.Method(typeof(NPC_Prawnathan), "SeenOtherShops").Invoke(prawnathan, null);
+        }
+
+        public static bool ShouldBeActive(NPC_Prawnathan prawnathan)
+        {
+            if (!prawnathan.trashDayCutscene || !HasSeenOtherShops(prawnathan))
+            {
+                return false;
+            }
+
+            bool reachedOpenOceanPhase = CrabFile.current.progressData[ProgressData.OpenOceanProgress.GarbageMagnetEelectrocute].unlocked;
+            bool seenGarbage = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.SeenGarbageDayScene].unlocked;
+            return reachedOpenOceanPhase || seenGarbage;
         }
     }
 
@@ -25,10 +48,11 @@ namespace ACTAP
         static bool Prefix(NPC_Prawnathan __instance)
         {
             bool seenGarbage = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.SeenGarbageDayScene].unlocked;
-            bool visitedAll = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.VisitedAllShops].unlocked;
+            bool seenOtherShops = PrawnathanVisibility.HasSeenOtherShops(__instance);
 
-            if (!seenGarbage && !visitedAll)
+            if (!seenGarbage && !seenOtherShops)
             {
+                __instance.nonShopkeepVariant = true;
                 return true;
             }
 
@@ -58,7 +82,11 @@ namespace ACTAP
                 Transform child = __instance.transform.GetChild(0);
                 if (child)
                 {
-                    child.gameObject.SetActive(true);
+                    NPC_Prawnathan prawnathan = child.GetComponentInChildren<NPC_Prawnathan>(true);
+                    if (prawnathan && PrawnathanVisibility.ShouldBeActive(prawnathan))
+                    {
+                        child.gameObject.SetActive(true);
+                    }
                 }
             }
         }
