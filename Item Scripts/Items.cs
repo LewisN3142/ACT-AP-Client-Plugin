@@ -380,10 +380,12 @@ namespace ACTAP
             Item item = new Item();
             if (itemToGet == ItemEnum.Fork)
             {
-                //MethodInfo method = AccessTools.Method(typeof(ForkItem), "Unlocked");
+                var player = Player.singlePlayer;
+                var playerView = player.view;
                 CrabFile.current.unlocks[SkillWorldUnlocks.BasicFork].unlocked = true;
-                GameManager.instance.StartCoroutine(Player.singlePlayer.view.ObtainForkRoutine(true, Player.singlePlayer.transform.position));
-                
+                GameManager.events.CheckUnlocks();
+                playerView.UpdateFork();
+                GameManager.instance.StartCoroutine(playerView.ObtainForkRoutine(true, player.transform.position));
             }
             else
             {
