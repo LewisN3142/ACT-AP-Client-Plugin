@@ -14,27 +14,7 @@ namespace ACTAP
         [HarmonyPostfix]
         static void Postfix(NPC_Prawnathan __instance)
         {
-            bool seenGarbage = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.SeenGarbageDayScene].unlocked;
-            if (seenGarbage && IsPrawnathanSpotActor(__instance.transform))
-            {
-                return;
-            }
-
-            __instance.transform.SetParent(null);
             __instance.gameObject.SetActive(true);
-        }
-
-        static bool IsPrawnathanSpotActor(Transform transform)
-        {
-            for (Transform current = transform; current != null; current = current.parent)
-            {
-                if (current.name == "PrawnathanSpot")
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 
@@ -78,8 +58,7 @@ namespace ACTAP
                 Transform child = __instance.transform.GetChild(0);
                 if (child)
                 {
-                    bool seenGarbage = CrabFile.current.progressData[ProgressData.NewCarciniaProgress.SeenGarbageDayScene].unlocked;
-                    child.gameObject.SetActive(!seenGarbage);
+                    child.gameObject.SetActive(true);
                 }
             }
         }
